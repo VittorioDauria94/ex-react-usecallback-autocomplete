@@ -1,14 +1,36 @@
-import { useState, useEffect } from "react";
+// Funzione di debounce generica
+function debounce(callback, delay) {
+  let timer;
+
+  return (value) => {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      callback(value);
+    }, delay);
+  };
+}
+
+import { useState, useEffect, useCallback } from "react";
 
 function App() {
   const [products, setProducts] = useState([]);
   const [query, setQuery] = useState("");
 
+  const debouncedSearch = useCallback(
+    debounce(
+      (query) =>
+        fetch(`http://localhost:3333/products?search=${query}`)
+          .then((res) => res.json())
+          .then((data) => setProducts(data))
+          .catch((err) => console.error(err)),
+      500,
+    ),
+    [],
+  );
+
   useEffect(() => {
-    fetch(`http://localhost:3333/products?search=${query}`)
-      .then((res) => res.json())
-      .then((data) => setProducts(data))
-      .catch((err) => console.error(err));
+    debouncedSearch(query);
   }, [query]);
 
   return (
